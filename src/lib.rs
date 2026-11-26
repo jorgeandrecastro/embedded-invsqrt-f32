@@ -1,15 +1,15 @@
 // Copyright (C) 2026 Jorge Andre Castro
 //
-// Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier
-// selon les termes de la Licence Publique Générale GNU telle que publiée par la
-// Free Software Foundation, soit la version 2 de la licence, soit (à votre convention)
-// n'importe quelle version ultérieure.
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your option)
+// any later version.
 
 //! # embedded-invsqrt-f32
 //!
-//! Inverse de racine carrée rapide `f32` (`1 / sqrt(x)`) pour systèmes embarqués `no_std`.
+//! Fast `f32` inverse square root (`1 / sqrt(x)`) for `no_std` embedded systems.
 //!
-//! Sans dépendance, sans `unsafe`, sans FPU requise (mais optimisé si présente).
+//! No dependencies, no `unsafe`, and no FPU required (but optimized when available).
 //!
 //! ```rust
 //! use embedded_invsqrt_f32::inv_sqrt;
@@ -23,16 +23,16 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-/// Erreur retournée pour une entrée négative ou nulle.
+/// Error returned for a negative or zero input.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NegativeOrZeroInput;
 
-/// Inverse de racine carrée `f32` par méthode itérative.
+/// Computes the `f32` inverse square root using an iterative method.
 ///
-/// Estimation initiale via la constante magique IEEE 754 (style Fast Inverse Square Root),
-/// puis itérations de Newton-Raphson pour converger vers une précision élevée.
+/// Uses an initial estimate based on the IEEE 754 magic constant (Fast Inverse
+/// Square Root style), followed by Newton-Raphson iterations for high accuracy.
 ///
-/// Retourne `Err(NegativeOrZeroInput)` si `x <= 0.0`.
+/// Returns `Err(NegativeOrZeroInput)` if `x <= 0.0`.
 pub fn inv_sqrt(x: f32) -> Result<f32, NegativeOrZeroInput> {
     if x.is_nan() {
         return Ok(f32::NAN);
@@ -44,12 +44,12 @@ pub fn inv_sqrt(x: f32) -> Result<f32, NegativeOrZeroInput> {
         return Err(NegativeOrZeroInput);
     }
 
-    // Constante magique pour f32 (variante de la Fast Inverse Square Root)
+    // Magic constant for f32 (Fast Inverse Square Root variant)
     let i = 0x5F37_59DF - (x.to_bits() >> 1);
     let mut y = f32::from_bits(i);
 
-    // Itération de Raffinement de Newton-Raphson : y = y * (1.5 - 0.5 * x * y * y)
-    // 2 itérations suffisent généralement amplement après la constante magique.
+    // Newton-Raphson refinement: y = y * (1.5 - 0.5 * x * y * y)
+    // 2 iterations are generally more than enough after the magic constant.
     let xhalf = 0.5 * x;
     y = y * (1.5 - xhalf * y * y);
     y = y * (1.5 - xhalf * y * y);

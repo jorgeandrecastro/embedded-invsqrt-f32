@@ -3,65 +3,74 @@ Markdown
 # embedded-invsqrt-f32
 
 [![Crates.io](https://img.shields.io/crates/v/embedded-invsqrt-f32)](https://crates.io/crates/embedded-invsqrt-f32)
-[![Téléchargements](https://img.shields.io/crates/d/embedded-invsqrt-f32)](https://crates.io/crates/embedded-invsqrt-f32)
+[![Downloads](https://img.shields.io/crates/d/embedded-invsqrt-f32)](https://crates.io/crates/embedded-invsqrt-f32)
 [![Documentation](https://docs.rs/embedded-invsqrt-f32/badge.svg)](https://docs.rs/embedded-invsqrt-f32)
-
-Approximation rapide de l'inverse de la racine carrée pour `f32` (`1 / sqrt(x)`) dans un contexte `no_std`, optimisée pour les systèmes embarqués.
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20or%20Apache--2.0-blue.svg)](https://opensource.org/licenses/MIT)
+Fast `f32` inverse square root approximation (`1 / sqrt(x)`) in a `no_std` context, optimized for embedded systems.
 
 ## Version 0.1.0
 
-- Gestion robuste des cas `NaN` et `Infinity`
-- Sécurité renforcée avec `#![forbid(unsafe_code)]`
-- Optimisation de performance via `opt-level = 3`
+- Robust handling of `NaN` and `Infinity`
+- Enhanced safety with `#![forbid(unsafe_code)]`
+- Performance optimization via `opt-level = 3`
 
-## Points forts
+## Highlights
 
-- Zero dependency : aucune dépendance sur `libm`, `micromath` ou une bibliothèque C.
-- Sécurité maximale : code sans `unsafe` et gestion explicitée avec `Result`.
-- Portabilité élevée :
-  - Cibles sans FPU (Cortex-M0+, RISC-V) : implémentation logicielle déterministe.
-  - Cibles avec FPU (Cortex-M4F, M33, M7) : utilisation native des unités flottantes.
-- Précision nette : raffinement par Newton-Raphson pour réduire l'erreur relative.
+- Zero dependencies: no dependency on `libm`, `micromath`, or a C library.
+- Maximum safety: code without `unsafe` and explicit handling with `Result`.
+- High portability:
+  - Targets without an FPU (Cortex-M0+, RISC-V): deterministic software implementation.
+  - Targets with an FPU (Cortex-M4F, M33, M7): native use of floating-point units.
+- High accuracy: Newton-Raphson refinement to reduce relative error.
 
 ## Installation
 
-Ajoutez la dépendance dans votre `Cargo.toml` :
+Add the dependency to your `Cargo.toml`:
 
 ```toml
 [dependencies]
 embedded-invsqrt-f32 = "0.1"
 ```
 
-## Exemple d'utilisation
+## Usage example
 
 ```rust
 use embedded_invsqrt_f32::inv_sqrt;
 
 if let Ok(result) = inv_sqrt(4.0) {
-    // résultat attendu : 0.5
+    // expected result: 0.5
     println!("{:?}", result);
 }
 
 match inv_sqrt(-1.0) {
     Ok(val) => {
-        println!("valeur : {}", val);
+        println!("value: {}", val);
     }
     Err(e) => {
-        eprintln!("erreur : {}", e);
+        eprintln!("error: {}", e);
     }
 }
 ```
 
-## Algorithme
+## Algorithm
 
-L'implémentation repose sur une variante de la méthode Fast Inverse Square Root, complétée par des itérations de Newton-Raphson.
+The implementation is based on a variant of the Fast Inverse Square Root method, followed by Newton-Raphson iterations.
 
-1. Estimation initiale : manipulation directe des bits IEEE 754 via une constante magique.
-2. Raffinement : 2 itérations de la formule `y = y * (1.5 - 0.5 * x * y * y)`.
-3. Résultat : approximation très rapide et suffisamment précise pour `f32` en environnement embarqué.
+1. Initial estimate: direct manipulation of IEEE 754 bits using a magic constant.
+2. Refinement: 2 iterations of the formula `y = y * (1.5 - 0.5 * x * y * y)`.
+3. Result: a very fast approximation with sufficient precision for `f32` in embedded environments.
 
-## Licence
 
-GPL-2.0-or-later
+## 🛡️ License
 
-Copyright (C) 2026 Jorge Andre Castro.
+Licensed under either of:
+
+    MIT license (http://opensource.org/licenses/MIT)
+
+    Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+at your option.
+
+## 🦅 About
+
+Developed by Jorge Andre Castro.
